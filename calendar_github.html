@@ -6,17 +6,18 @@
 <title>Календарь v13</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
-#app{display:flex;flex-direction:column;width:100%;height:100%}
+html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif;min-height:0}
+#app{display:flex;flex-direction:column;width:100%;height:100%;min-height:0}
 
 .month-nav{flex-shrink:0;display:flex;justify-content:center;align-items:center;padding:10px;background:#fff;border-bottom:1px solid #ddd;position:relative}
+.month-nav.hidden{display:none}
 .month-title{font-size:16px;font-weight:bold;position:absolute;left:50%;transform:translateX(-50%)}
 .nav-arrow-btn{position:absolute;top:50%;transform:translateY(-50%);background:none;border:none;color:#667eea;font-size:20px;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .nav-arrow-btn:first-of-type{left:10px}
 .nav-arrow-btn:last-of-type{right:10px}
 
 .weekdays-header{flex-shrink:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:8px 0;background:#f5f5f5;font-size:12px;font-weight:bold}
-.calendar-body{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.calendar-body{flex:1;display:flex;flex-direction:column;min-height:0}
 .week-row{flex:1;display:grid;grid-template-columns:repeat(7,1fr);min-height:40px;border-bottom:1px solid #eee}
 .day-cell{border-right:1px solid #eee;padding:4px;display:flex;flex-direction:column;cursor:pointer;position:relative;min-height:40px}
 .day-cell:last-child{border-right:none}
@@ -28,13 +29,12 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 .day-add-hint{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;color:#667eea}
 .day-cell:hover .day-add-hint{display:block}
 
-.view-bar{flex-shrink:0;display:flex;justify-content:center;gap:8px;padding:8px;background:#fff;border-top:1px solid #ddd}
-.view-btn{padding:6px 16px;border:none;border-radius:8px;background:#f0f0f0;cursor:pointer}
-.view-btn.active{background:#667eea;color:white}
+
 
 .bottom-nav{flex-shrink:0;display:flex;justify-content:space-around;padding:8px;background:#fff;border-top:1px solid #ddd}
 .nav-tab{background:none;border:none;font-size:12px;cursor:pointer;padding:4px 16px}
 .nav-tab.active{color:#667eea;font-weight:bold}
+.btn-sync{background:none;border:none;color:#667eea;font-size:20px;cursor:pointer;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 
 .modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;justify-content:center;align-items:flex-end}
 .modal-overlay.show{display:flex}
@@ -62,6 +62,9 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 
 .add-category-btn{background:none;border:1px dashed #667eea;color:#667eea;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}
 .custom-category-input{display:none;margin-top:8px}
+.filter-chip{flex-shrink:0;padding:5px 10px;border-radius:14px;font-size:11px;font-weight:600;cursor:pointer;border:2px solid transparent;background:white}
+.filter-chip.active{border-color:#667eea;background:#667eea;color:white}
+.filter-chip:not(.active){border-color:#e0e0e0;color:#666}
 </style>
 <base target="_blank">
 </head>
@@ -76,22 +79,19 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 <div id="view-calendar">
 <div class="weekdays-header"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
 <div class="calendar-body" id="calendarBody"></div>
-<div class="view-bar">
-<button class="view-btn" onclick="setView('week')">Неделя</button>
-<button class="view-btn active" onclick="setView('month')">Месяц</button>
-<button class="view-btn" onclick="setView('year')">Год</button>
-</div>
 </div>
 
 <div id="view-ideas" style="display:none;flex:1;overflow:auto;padding:16px">
 <div style="display:flex;justify-content:flex-end;margin-bottom:12px">
 <button class="btn-add" onclick="openModal()">+ Добавить</button>
 </div>
+<div id="ideasFilter" style="display:flex;gap:8px;margin-bottom:12px;overflow-x:auto;padding-bottom:8px"></div>
 <div id="ideasList"></div>
 </div>
 
 <div class="bottom-nav">
 <button class="nav-tab active" onclick="switchView('calendar')" id="tab-calendar">📅 Календарь</button>
+<button class="btn-sync" onclick="loadFromSheet()" id="syncBtn" title="Синхронизировать">🔄</button>
 <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">💡 Идеи</button>
 </div>
 </div>
@@ -122,6 +122,26 @@ let selectedCategory='excursions';
 let selectedDate=null;
 let events=[];
 
+function renderFilters(){
+const c=document.getElementById('ideasFilter');
+if(!c)return;
+c.innerHTML='<div class="filter-chip active" onclick="filterIdeas('all')" data-filter="all">Все</div>';
+Object.entries(categories).forEach(([key,cat])=>{
+const d=document.createElement('div');
+d.className='filter-chip';
+d.dataset.filter=key;
+d.onclick=function(){filterIdeas(key)};
+d.textContent=cat.name;
+d.style.borderColor=cat.color;
+d.style.color=cat.color;
+c.appendChild(d);
+});
+}
+
+function filterIdeas(filter){
+document.querySelectorAll('.filter-chip').forEach(c=>c.classList.toggle('active',c.dataset.filter===filter));
+}
+
 function renderCategories(){
 const c=document.getElementById('categoryOptions');
 if(!c)return;
@@ -147,6 +167,8 @@ selectedCategory=el.dataset.cat;
 }
 
 function renderCalendar(){
+console.log('renderCalendar START');
+console.log('calendarBody:',document.getElementById('calendarBody'));
 const year=currentDate.getFullYear();
 const month=currentDate.getMonth();
 const monthNames=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
@@ -184,6 +206,7 @@ day++;
 }
 body.appendChild(row);
 }
+console.log('renderCalendar END, rows:',body.children.length);
 }
 
 function prevMonth(){
@@ -196,17 +219,14 @@ currentDate.setMonth(currentDate.getMonth()+1);
 renderCalendar();
 }
 
-function setView(view){
-document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
-event.target.classList.add('active');
-}
-
 function switchView(view){
 document.getElementById('view-calendar').style.display=view==='calendar'?'flex':'none';
 document.getElementById('view-ideas').style.display=view==='ideas'?'flex':'none';
 document.getElementById('tab-calendar').classList.toggle('active',view==='calendar');
 document.getElementById('tab-ideas').classList.toggle('active',view==='ideas');
+document.getElementById('monthNav').classList.toggle('hidden',view==='ideas');
 if(view==='calendar')renderCalendar();
+if(view==='ideas')renderFilters();
 }
 
 function openModal(){
@@ -230,7 +250,13 @@ closeModal();
 renderCalendar();
 }
 
+function loadFromSheet(){
+console.log('Синхронизация...');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
 renderCalendar();
+});
 </script>
 </body>
 </html>
