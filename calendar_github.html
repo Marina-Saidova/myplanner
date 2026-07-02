@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Туда-сюда!, v.8</title>
+  <title>Туда-сюда!, v.9</title>
 
   <!-- ============================================ -->
   <!-- === CSS === -->
@@ -1641,7 +1641,9 @@
       return div.innerHTML;
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', () => {
+      renderCategories();
+      renderFilters();
       renderCalendar();
       checkPendingReminders();
       if (isGasReady()) loadFromSheet();
@@ -1649,8 +1651,6 @@
       const savedView = localStorage.getItem('lastView');
       if (savedView === 'ideas') {
         switchView('ideas');
-              renderCategories();
-      renderFilters();
       }
     });
 
