@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Туда-сюда!, v.119</title>
+  <title>Туда-сюда!, v.12</title>
 
   <!-- ============================================ -->
   <!-- === CSS === -->
@@ -88,9 +88,10 @@
     .weekday-label { font-size: 10px; font-weight: 700; color: #666; text-transform: uppercase; }
     .weekday-label.weekend { color: #e74c3c; }
 
-    .calendar-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .calendar-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
     .week-row {
       flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); min-height: 0; border-bottom: 1px solid #f0f0f0;
+      height: auto;
     }
     .week-row:last-child { border-bottom: none; }
 
@@ -98,6 +99,7 @@
       border-right: 1px solid #f0f0f0; padding: 3px 2px; min-height: 0;
       display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
       transition: background 0.15s; position: relative;
+      min-height: 40px;
     }
     .day-cell:last-child { border-right: none; }
     .day-cell:active { background: #f5f5f5; }
@@ -588,7 +590,6 @@
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
         </svg>
       </button>
-      </button>
       <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">
         <span class="icon">💡</span>
         <span class="label">Идеи</span>
@@ -1039,6 +1040,7 @@
     }
    
     function renderCalendar() {
+      console.log('renderCalendar called');
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь',
@@ -1665,7 +1667,6 @@
     document.getElementById('catRenameOverlay').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeCatRename();
     });
-  }
   </script>
   <!-- === КОНЕЦ JS === -->
 
