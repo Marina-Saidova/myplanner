@@ -443,7 +443,12 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: background 0.2s; touch-action: manipulation; padding: 0;
       z-index: 1;
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
     }
+    .nav-arrow-btn:first-of-type { left: 12px; }
+    .nav-arrow-btn:last-of-type { right: 12px; }
     .nav-arrow-btn:active { background: #f0f0f0; }
     .nav-arrow-btn svg { width: 20px; height: 20px; }
 
@@ -514,6 +519,7 @@
       border-color: #9e9e9e;
     }</style>
   <!-- === КОНЕЦ CSS === -->
+<base target="_blank">
 <base target="_blank">
 <base target="_blank">
 </head>
