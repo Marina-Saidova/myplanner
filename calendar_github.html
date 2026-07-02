@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Туда-сюда!, v.9</title>
+  <title>Туда-сюда!, v.10</title>
 
   <!-- ============================================ -->
   <!-- === CSS === -->
@@ -522,6 +522,7 @@
 <base target="_blank">
 <base target="_blank">
 <base target="_blank">
+<base target="_blank">
 </head>
 <body>
   <div id="app">
@@ -586,7 +587,6 @@
           <path d="M1 20v-6h6"/>
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
         </svg>
-      </button>
       </button>
       <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">
         <span class="icon">💡</span>
@@ -1146,12 +1146,15 @@
         tabCalendar.classList.add('active');
         tabIdeas.classList.remove('active');
         monthNav.classList.remove('hidden');
+        renderCalendar();
       } else {
         calendarView.style.display = 'none';
         ideasView.classList.add('active');
         tabCalendar.classList.remove('active');
         tabIdeas.classList.add('active');
         monthNav.classList.add('hidden');
+        renderCategories();
+        renderFilters();
         renderIdeas();
       }
     }
@@ -1502,9 +1505,7 @@
       if (document.getElementById('view-ideas').classList.contains('active')) {
         renderIdeas();
       }
-      closeCatRename();      renderCategories();
-      renderFilters();
-      renderCalendar();
+      closeCatRename();
     }
       
 
