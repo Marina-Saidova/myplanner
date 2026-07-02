@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Туда-сюда!, v.12</title>
+  <title>Туда-сюда!, v.8</title>
 
   <!-- ============================================ -->
   <!-- === CSS === -->
@@ -64,6 +64,15 @@
       min-height: 36px;
       position: relative;
     }
+    .nav-arrow-btn {
+      position: absolute; top: 50%; transform: translateY(-50%);
+      background: none; border: none; color: #667eea; cursor: pointer;
+      width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      z-index: 1;
+    }
+    .nav-arrow-btn:first-of-type { left: 12px; }
+    .nav-arrow-btn:last-of-type { right: 12px; }
     .month-nav.hidden { display: none; }
     .month-nav button {
       background: none; border: none; color: #667eea; font-size: 12px; font-weight: 600;
@@ -80,6 +89,7 @@
     /* === КАЛЕНДАРЬ === */
     #view-calendar {
       flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #ffffff;
+      min-height: 0;
     }
     .weekdays-header {
       flex-shrink: 0; display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;
@@ -90,8 +100,7 @@
 
     .calendar-body { flex: 1; display: flex; flex-direction: column; overflow: hidden; min-height: 0; }
     .week-row {
-      flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); min-height: 0; border-bottom: 1px solid #f0f0f0;
-      height: auto;
+      flex: 1; display: grid; grid-template-columns: repeat(7, 1fr); min-height: 40px; border-bottom: 1px solid #f0f0f0;
     }
     .week-row:last-child { border-bottom: none; }
 
@@ -99,7 +108,6 @@
       border-right: 1px solid #f0f0f0; padding: 3px 2px; min-height: 0;
       display: flex; flex-direction: column; overflow: hidden; cursor: pointer;
       transition: background 0.15s; position: relative;
-      min-height: 40px;
     }
     .day-cell:last-child { border-right: none; }
     .day-cell:active { background: #f5f5f5; }
@@ -445,12 +453,7 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center;
       transition: background 0.2s; touch-action: manipulation; padding: 0;
       z-index: 1;
-      position: absolute;
-      top: 50%;
-      transform: translateY(-50%);
     }
-    .nav-arrow-btn:first-of-type { left: 12px; }
-    .nav-arrow-btn:last-of-type { right: 12px; }
     .nav-arrow-btn:active { background: #f0f0f0; }
     .nav-arrow-btn svg { width: 20px; height: 20px; }
 
@@ -524,7 +527,6 @@
 <base target="_blank">
 <base target="_blank">
 <base target="_blank">
-<base target="_blank">
 </head>
 <body>
   <div id="app">
@@ -589,6 +591,7 @@
           <path d="M1 20v-6h6"/>
           <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
         </svg>
+      </button>
       </button>
       <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">
         <span class="icon">💡</span>
@@ -1040,7 +1043,6 @@
     }
    
     function renderCalendar() {
-      console.log('renderCalendar called');
       const year = currentDate.getFullYear();
       const month = currentDate.getMonth();
       const monthNames = ['Январь','Февраль','Март','Апрель','Май','Июнь',
@@ -1644,9 +1646,7 @@
       return div.innerHTML;
     }
 
-  document.addEventListener('DOMContentLoaded', () => {
-      renderCategories();
-      renderFilters();
+    document.addEventListener('DOMContentLoaded', () => {
       renderCalendar();
       checkPendingReminders();
       if (isGasReady()) loadFromSheet();
@@ -1654,6 +1654,8 @@
       const savedView = localStorage.getItem('lastView');
       if (savedView === 'ideas') {
         switchView('ideas');
+              renderCategories();
+      renderFilters();
       }
     });
 
@@ -1667,7 +1669,8 @@
     document.getElementById('catRenameOverlay').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeCatRename();
     });
-  </script>
+    }
+</script>
   <!-- === КОНЕЦ JS === -->
 
 
