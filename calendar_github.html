@@ -236,12 +236,12 @@
     .chip-title { font-weight: 500; font-size: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .chip-place { font-weight: 400; font-size: 7px; color: rgba(0,0,0,0.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .cat-excursions { background: #e8f5e9; color: #2e7d32; }
-    .cat-food { background: #fff8e1; color: #f57f17; }
-    .cat-exhibitions { background: #e3f2fd; color: #1565c0; }
-    .cat-concerts { background: #fce4ec; color: #c62828; }
-    .cat-movies { background: #f3e5f5; color: #6a1b9a; }
-    .cat-other { background: #eceff1; color: #455a64; }
+    .cat-excursions { background: #e8f5e9; color: #1b5e20; }
+    .cat-food { background: #fff8e1; color: #e65100; }
+    .cat-exhibitions { background: #e3f2fd; color: #0d47a1; }
+    .cat-concerts { background: #fce4ec; color: #b71c1c; }
+    .cat-movies { background: #f3e5f5; color: #4a148c; }
+    .cat-other { background: #eceff1; color: #263238; }
     .cat-custom { background: #f5f5f5; color: #666; }
 
     #view-ideas { flex: 1; display: none; flex-direction: column; overflow: hidden; background: #ffffff; }
@@ -335,25 +335,9 @@
     }
     .modal-overlay.show { display: flex; opacity: 1; }
     .modal-sheet {
-      background: white; width: 100%; max-width: 600px; max-height: 85vh; border-radius: 20px 20px 0 0;
-      overflow-y: auto; padding: 24px;
+      background: white; width: 100%; max-height: 85vh; border-radius: 20px 20px 0 0;
+      overflow-y: auto; padding: 16px;
       transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.32, 0.72, 0, 1);
-      margin: 0 auto;
-    }
-    /* Custom scrollbar for modal */
-    .modal-sheet::-webkit-scrollbar {
-      width: 12px;
-    }
-    .modal-sheet::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 6px;
-    }
-    .modal-sheet::-webkit-scrollbar-thumb {
-      background: #888;
-      border-radius: 6px;
-    }
-    .modal-sheet::-webkit-scrollbar-thumb:hover {
-      background: #555;
     }
     .modal-overlay.show .modal-sheet { transform: translateY(0); }
     .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
@@ -455,7 +439,6 @@
     }
     .cat-menu-overlay.show { display: flex; opacity: 1; }
     .cat-menu {
-      cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
       background: white; border-radius: 14px; width: 280px; overflow: hidden;
       box-shadow: 0 10px 40px rgba(0,0,0,0.2); transform: scale(0.9); transition: transform 0.2s;
     }
@@ -674,15 +657,7 @@
           <button type="button" class="btn-submit" style="margin-top: 8px;" onclick="addCustomCategory()">Добавить</button>
         </div>
       </div>
-           <div class="form-group">
-        <label class="form-label">📅 Дата</label>
-        <input type="date" class="form-input" id="inputDate">
-      </div>
-      <div class="form-group">
-        <label class="form-label">⏰ Время начала</label>
-        <input type="time" class="form-input" id="inputTime">
-      </div>
-<div class="form-group">
+     <div class="form-group">
         <label class="form-label">Время окончания</label>
         <input type="time" class="form-input" id="inputTimeEnd">
       </div>
@@ -757,14 +732,14 @@
   </div>
 
   <!-- Модалка переименования -->
-  <div class="cat-menu-overlay" id="catRenameOverlay">
-    <div class="cat-menu" id="catRenameMenu" style="cursor: pointer;" onclick="void(0)">
+  <div class="cat-menu-overlay" id="catRenameOverlay" onclick="closeCatRename(event)">
+    <div class="cat-menu" onclick="event.stopPropagation()">
       <div class="cat-menu-header">Редактировать категорию</div>
       <input type="text" class="cat-edit-input" id="catRenameInput" placeholder="Название категории">
       <div class="cat-menu-header" style="font-size:13px; padding-top:8px;">Цвет</div>
       <div class="color-picker" id="colorPicker"></div>
       <div style="display: flex; gap: 8px; padding: 0 16px 16px;">
-        <button class="btn-submit" style="flex:1; margin-top:0;" onclick="event.stopPropagation(); saveCatRename()" style="cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;">Сохранить</button>
+        <button class="btn-submit" style="flex:1; margin-top:0;" onclick="saveCatRename()">Сохранить</button>
         <button class="btn-submit btn-secondary" style="flex:1; margin-top:0;" onclick="closeCatRename()">Отмена</button>
       </div>
     </div>
@@ -909,12 +884,10 @@
 
     function editCatName() {
       if (!catMenuKey || !categories[catMenuKey]) return;
-      // Сохраняем ключ перед закрытием меню
-      const keyToEdit = catMenuKey;
-      document.getElementById('catRenameInput').value = categories[keyToEdit].name;
+      document.getElementById('catRenameInput').value = categories[catMenuKey].name;
       renderColorPicker();
       // Выбираем текущий цвет
-      const currentColor = categories[keyToEdit].color || '#999';
+      const currentColor = categories[catMenuKey].color || '#999';
       const colorEl = document.querySelector(`.color-option[data-color="${currentColor}"]`);
       if (colorEl) selectCatColor(colorEl);
       else {
@@ -923,8 +896,6 @@
         if (first) selectCatColor(first);
       }
       closeCatMenu();
-      // Восстанавливаем catMenuKey для редактирования
-      catMenuKey = keyToEdit;
       document.getElementById('catRenameOverlay').classList.add('show');
       setTimeout(() => document.getElementById('catRenameInput').focus(), 100);
     }
@@ -937,12 +908,10 @@
     }
 
     function saveCatRename() {
-      console.log('STEP 1: saveCatRename started');
-      if (!catMenuKey) { alert('No catMenuKey - returning'); return; }
-      const renameInput = document.getElementById('catRenameInput');
-      if (!renameInput) { alert('ERROR: catRenameInput not found!'); return; }
-      const newName = renameInput.value.trim();
-      if (!newName) { alert('Name is empty - closing'); closeCatRename(); return; }
+      if (!catMenuKey) return;
+      const newName = document.getElementById('catRenameInput').value.trim();
+      if (!newName) { closeCatRename(); return; }
+
       // Проверяем, нет ли уже категории с таким именем
       const existingKey = findCategoryKeyByName(newName);
       if (existingKey && existingKey !== catMenuKey) {
@@ -955,6 +924,7 @@
       categories[catMenuKey].name = newName;
       categories[catMenuKey].color = selectedCatColor;
       categories[catMenuKey].bg = selectedCatColor + '20'; // 20 = 12% opacity
+
       // Обновляем UI фильтров
       const filterChip = document.querySelector(`.filter-chip[data-filter="${catMenuKey}"]`);
       if (filterChip) {
@@ -1108,15 +1078,20 @@
       cats.forEach(function(c) {
         var key = c['Ключ'] || c['key'];
         var name = c['Название'] || c['name'];
+        var color = c['Цвет'] || c['color'];
         if (!key || !name) return;
-        // Если такой ключ уже есть — обновляем имя
+        // Если такой ключ уже есть — обновляем имя и цвет
         if (categories[key]) {
           categories[key].name = name;
+          if (color) {
+            categories[key].color = color;
+            categories[key].bg = color + '20';
+          }
           return;
         }
         // Если такое имя уже есть у другой категории — не создаём дубль
         if (findCategoryKeyByName(name)) return;
-        addCategoryToUI(key, name);
+        addCategoryToUI(key, name, color);
       });
     }
 
@@ -1392,17 +1367,8 @@
       const todayStr = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
       const totalCells = startDayOfWeek + daysInMonth;
       const numWeeks = Math.ceil(totalCells / 7);
-      // Ensure we always show exactly 6 weeks (42 days) for consistency
-      // or calculate proper number of weeks to avoid extra days
 
-      // Calculate how many weeks are needed to show the complete month
-      // including days from next month to fill the last week
-      const lastDayOfWeek = (startDayOfWeek + daysInMonth) % 7;
-      const daysFromNextMonth = lastDayOfWeek === 0 ? 0 : 7 - lastDayOfWeek;
-      const totalDaysToShow = startDayOfWeek + daysInMonth + daysFromNextMonth;
-      const totalWeeks = Math.ceil(totalDaysToShow / 7);
-
-      for (let week = 0; week < totalWeeks; week++) {
+      for (let week = 0; week < numWeeks; week++) {
         const weekRow = document.createElement('div');
         weekRow.className = 'week-row';
 
@@ -1420,7 +1386,7 @@
             } else {
               displayDay = currentDay - daysInMonth;
             }
-            cell.innerHTML = `<div class="day-number">${displayDay}</div><div class="day-add-hint">+</div>`;
+            cell.innerHTML = `<div class="day-number">${currentDay}</div><div class="day-add-hint">+</div>`;
           } else {
            const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(currentDay).padStart(2,'0')}`;
   if (dateStr === todayStr) cell.classList.add('today');
@@ -2147,17 +2113,6 @@
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
-
-    // Event listener for cat-menu to stop propagation
-    document.getElementById('catRenameMenu').addEventListener('click', function(e) {
-      e.stopPropagation();
-    });
-
-    // Close catRenameOverlay when clicking outside
-    document.getElementById('catRenameOverlay').addEventListener('click', function(e) {
-      if (e.target === e.currentTarget) closeCatRename();
-    });
-
     document.getElementById('dayPopup').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeDayPopup();
     });
