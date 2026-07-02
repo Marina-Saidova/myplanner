@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, shrink-to-fit=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>Туда-сюда! V.2.7</title>
+  <title>Туда-сюда!, v.8</title>
 
   <!-- ============================================ -->
   <!-- === CSS === -->
@@ -389,6 +389,63 @@
       .cat-rename-overlay.show .cat-rename-sheet { transform: translateY(0) !important; }
     }
 
+  
+    .day-cell:hover {
+      background: rgba(102, 126, 234, 0.15) !important;
+    }
+    .day-cell:hover .day-add-hint {
+      display: flex;
+    }
+    .day-add-hint {
+      display: none;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(102, 126, 234, 0.9);
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .day-cell.other-month:hover .day-add-hint {
+      background: rgba(150, 150, 150, 0.7);
+    }
+
+  
+    .bottom-nav .btn-sync {
+      background: none; color: #667eea; border: none;
+      width: 44px; height: 44px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s; flex-shrink: 0; padding: 0;
+    }
+    .bottom-nav .btn-sync:active { transform: scale(0.95); }
+    .bottom-nav .btn-sync.spin { animation: spin 1s linear infinite; }
+    .bottom-nav .btn-sync svg { width: 22px; height: 22px; pointer-events: none; }
+
+  
+    .nav-arrow-btn {
+      background: none; border: none; color: #667eea;
+      width: 36px; height: 36px; border-radius: 50%;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s; touch-action: manipulation; padding: 0;
+    }
+    .nav-arrow-btn:active { background: #f0f0f0; }
+    .nav-arrow-btn svg { width: 20px; height: 20px; }
+
+  
+    .month-nav .btn-add {
+      margin-left: auto;
+      padding: 5px 12px;
+      font-size: 11px;
+    }
+
   </style>
   <!-- === КОНЕЦ CSS === -->
 <base target="_blank">
@@ -396,25 +453,22 @@
 </head>
 <body>
   <div id="app">
-    <div class="header">
-      <h1>📅 Hamster&Fish, v.2258</h1>
-      <div class="header-actions">
-        <button class="btn-sync" onclick="loadFromSheet()" id="syncBtn" title="Синхронизировать">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
-            <path d="M3 3v5h5"/>
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
-            <path d="M16 21h5v-5"/>
-          </svg>
-        </button>
-        <button class="btn-add" onclick="openModal()">+ Добавить</button>
-      </div>
-    </div>
+    <!-- Шапка убрана, кнопки перенесены в интерфейс -->
+
 
     <div class="month-nav" id="monthNav">
-      <button onclick="prevMonth()">◀ Назад</button>
+      <button onclick="prevMonth()" class="nav-arrow-btn" aria-label="Предыдущий месяц">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+      </button>
       <div class="month-title" id="monthTitle">Июнь 2026</div>
-      <button onclick="nextMonth()">Вперед ▶</button>
+      <button onclick="nextMonth()" class="nav-arrow-btn" aria-label="Следующий месяц">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="9 18 15 12 9 6"></polyline>
+        </svg>
+      </button>
+      <button class="btn-add" onclick="openModal()" style="margin-left:auto;">+ Добавить</button>
     </div>
 
     <div id="view-calendar">
@@ -431,13 +485,8 @@
     </div>
 
     <div id="view-ideas">
-      <div class="ideas-filter" id="ideasFilter">
-        <div class="filter-chip active" onclick="filterIdeas('all')" data-filter="all">Все</div>
-        <div class="filter-chip" onclick="filterIdeas('excursions')" data-filter="excursions">Экскурсии</div>
-        <div class="filter-chip" onclick="filterIdeas('food')" data-filter="food">Покушоц!</div>
-        <div class="filter-chip" onclick="filterIdeas('exhibitions')" data-filter="exhibitions">Выставки</div>
-        <div class="filter-chip" onclick="filterIdeas('concerts')" data-filter="concerts">Концерты</div>
-        <div class="filter-chip" onclick="filterIdeas('movies')" data-filter="movies">Кино</div>
+      <div class="ideas-filter" id="ideasFilter" style="justify-content: flex-end;">
+        <button class="btn-add" onclick="openModal()">+ Добавить</button>
       </div>
       <div class="ideas-list" id="ideasList"></div>
     </div>
@@ -446,6 +495,14 @@
       <button class="nav-tab active" onclick="switchView('calendar')" id="tab-calendar">
         <span class="icon">📅</span>
         <span class="label">Календарь</span>
+      </button>
+      <button class="btn-sync" onclick="loadFromSheet()" id="syncBtn" title="Синхронизировать">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 21h5v-5"/>
+        </svg>
       </button>
       <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">
         <span class="icon">💡</span>
@@ -498,6 +555,19 @@
         <input type="time" class="form-input" id="inputTimeEnd">
       </div>
       <div class="form-group">
+        <label class="form-label">⏰ Напомнить</label>
+        <select class="form-input" id="inputReminder" style="cursor:pointer;">
+          <option value="">Не напоминать</option>
+          <option value="0">В момент события</option>
+          <option value="5">За 5 минут</option>
+          <option value="15">За 15 минут</option>
+          <option value="30">За 30 минут</option>
+          <option value="60">За 1 час</option>
+          <option value="120">За 2 часа</option>
+          <option value="1440">За 1 день</option>
+        </select>
+      </div>
+      <div class="form-group">
         <label class="form-label">Место</label>
         <input type="text" class="form-input" id="inputPlace" placeholder="Например: Музей современного искусства">
       </div>
@@ -523,18 +593,7 @@
     </div>
   </div>
 
-  <div class="day-popup" id="dayPopup">
-    <div class="day-popup-content">
-      <div class="day-popup-header">
-        <div class="day-popup-title" id="dayPopupTitle">27 июня</div>
-        <button class="day-popup-close" onclick="closeDayPopup()">✕</button>
-      </div>
-      <div class="day-popup-events" id="dayPopupEvents"></div>
-      <div class="day-popup-add">
-        <button class="day-popup-add-btn" onclick="addEventForDay()">+ Добавить событие</button>
-      </div>
-    </div>
-  </div>
+  
 
   <!-- ============================================ -->
   <!-- === JS === -->
@@ -920,8 +979,9 @@
             cell.innerHTML = `
               <div class="day-number">${currentDay}</div>
               <div class="day-events">${eventsHtml}</div>
+              <div class="day-add-hint">+</div>
             `;
-            cell.onclick = () => openDayPopup(dateStr, dayNum, monthNameCap);
+            cell.onclick = () => { selectedDate = dateStr; openModal(); };
           }
 
           weekRow.appendChild(cell);
@@ -1036,6 +1096,7 @@
     }
 
     function openModal() {
+      requestNotificationPermission();
       editingId = null;
       document.getElementById('modalTitle').textContent = 'Новая запись';
       document.getElementById('inputTitle').value = '';
@@ -1069,6 +1130,7 @@
       document.getElementById('inputDate').value = ev.date || '';
       document.getElementById('inputTime').value = ev.time || '';
       document.getElementById('inputTimeEnd').value = ev.timeEnd || '';
+      document.getElementById('inputReminder').value = ev.reminder || '';
       document.getElementById('inputPlace').value = ev.place || '';
       document.getElementById('inputDesc').value = ev.desc || '';
 
@@ -1120,6 +1182,7 @@
       const date = document.getElementById('inputDate').value;
       const time = document.getElementById('inputTime').value;
       const timeEnd = document.getElementById('inputTimeEnd').value;
+      const reminder = document.getElementById('inputReminder').value;
       const place = document.getElementById('inputPlace').value.trim();
       const desc = document.getElementById('inputDesc').value.trim();
 
@@ -1153,7 +1216,7 @@
       } else {
         const newEvent = {
           id: Date.now(),
-          title, date, time, timeEnd, place,
+          title, date, time, timeEnd, reminder, place,
           author: selectedAuthor,
           category: selectedCategory,
           desc
@@ -1198,56 +1261,6 @@
         renderIdeas();
       }
     }
-
-    function openDayPopup(dateStr, day, monthName) {
-      selectedDate = dateStr;
-      const dayEvents = events.filter(e => e.date === dateStr).sort((a,b) => (a.time||'').localeCompare(b.time||''));
-
-      document.getElementById('dayPopupTitle').textContent = `${day} ${monthName.toLowerCase()}`;
-
-      const container = document.getElementById('dayPopupEvents');
-      if (dayEvents.length === 0) {
-        container.innerHTML = '<div class="empty-state"><div class="empty-state-text">Нет событий</div></div>';
-      } else {
-        container.innerHTML = dayEvents.map(ev => {
-          const cat = categories[ev.category] || categories.other;
-          const timeRange = ev.time ? (ev.timeEnd ? `${ev.time} – ${ev.timeEnd}` : ev.time) : '';
-          return `
-            <div class="day-popup-event ${cat.class}" style="background: ${cat.bg}; border-color: ${cat.color}" onclick="event.stopPropagation(); openEditModalById('${ev.id}')">
-              <div class="day-popup-event-title" style="color: ${cat.color}">${ev.title}</div>
-              ${timeRange ? `<div class="day-popup-event-time">🕐 ${timeRange}</div>` : ''}
-              ${ev.place ? `<div class="day-popup-event-place"><a href="https://yandex.ru/maps/?text=${encodeURIComponent(ev.place)}" target="_blank">📍 ${escapeHtml(ev.place)}</a></div>` : ''}
-              ${ev.author ? `<div class="day-popup-event-author">👤 ${escapeHtml(ev.author)}</div>` : ''}
-              ${ev.desc ? `<div class="day-popup-event-place">📝 ${ev.desc}</div>` : ''}
-            </div>
-          `;
-        }).join('');
-      }
-
-      document.getElementById('dayPopup').classList.add('show');
-    }
-
-    function closeDayPopup() {
-      document.getElementById('dayPopup').classList.remove('show');
-    }
-
-    function addEventForDay() {
-      closeDayPopup();
-      openModal();
-    }
-
-    
-
-    // === ЦВЕТА ДЛЯ ВЫБОРА ===
-    const presetColors = [
-      '#ef5350', '#ec407a', '#ab47bc', '#7e57c2', '#5c6bc0',
-      '#42a5f5', '#29b6f6', '#26c6da', '#26a69a', '#66bb6a',
-      '#9ccc65', '#d4e157', '#ffee58', '#ffca28', '#ffa726',
-      '#ff7043', '#8d6e63', '#bdbdbd', '#78909c', '#455a64'
-    ];
-
-    let editingCatKey = null;
-    let selectedCatColor = '#999999';
 
     function renderColorPicker() {
       const picker = document.getElementById('colorPicker');
@@ -1407,6 +1420,73 @@
       return newKey;
     }
 
+    
+    // === НАПОМИНАНИЯ ===
+    function requestNotificationPermission() {
+      if (!('Notification' in window)) {
+        console.log('Браузер не поддерживает уведомления');
+        return false;
+      }
+      if (Notification.permission === 'granted') return true;
+      if (Notification.permission === 'denied') return false;
+
+      Notification.requestPermission().then(permission => {
+        return permission === 'granted';
+      });
+      return false;
+    }
+
+    function scheduleReminder(event) {
+      if (!event.reminder || !event.date || !event.time) return;
+
+      const eventDateTime = new Date(event.date + 'T' + event.time);
+      const reminderMinutes = parseInt(event.reminder);
+      const reminderTime = new Date(eventDateTime.getTime() - reminderMinutes * 60000);
+
+      const now = new Date();
+      if (reminderTime <= now) return; // Уже прошло
+
+      const delay = reminderTime.getTime() - now.getTime();
+
+      setTimeout(() => {
+        showReminderNotification(event);
+      }, delay);
+
+      console.log('Напоминание запланировано через', delay / 1000, 'секунд');
+    }
+
+    function showReminderNotification(event) {
+      if (Notification.permission !== 'granted') return;
+
+      const cat = categories[event.category] || categories.other;
+      const timeRange = event.time ? (event.timeEnd ? `${event.time}–${event.timeEnd}` : event.time) : '';
+
+      const notification = new Notification('🔔 Напоминание', {
+        body: `${event.title}${timeRange ? ' в ' + timeRange : ''}${event.place ? ' — ' + event.place : ''}`,
+        icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📅</text></svg>',
+        badge: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">📅</text></svg>',
+        tag: 'reminder-' + event.id,
+        requireInteraction: true,
+        actions: [
+          { action: 'open', title: 'Открыть' },
+          { action: 'close', title: 'Закрыть' }
+        ]
+      });
+
+      notification.onclick = () => {
+        window.focus();
+        openEditModalById(event.id);
+      };
+    }
+
+    function checkPendingReminders() {
+      events.forEach(event => {
+        if (event.reminder && event.date && event.time) {
+          scheduleReminder(event);
+        }
+      });
+    }
+
     function escapeHtml(text) {
       if (!text) return '';
       const div = document.createElement('div');
@@ -1416,6 +1496,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderCalendar();
+      checkPendingReminders();
       if (isGasReady()) loadFromSheet();
 
       const savedView = localStorage.getItem('lastView');
@@ -1427,9 +1508,7 @@
     document.getElementById('modal').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeModal();
     });
-    document.getElementById('dayPopup').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeDayPopup();
-    });
+    
     document.getElementById('catMenuOverlay').addEventListener('click', (e) => {
       if (e.target === e.currentTarget) closeCatMenu();
     });
