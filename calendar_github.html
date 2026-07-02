@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Календарь,v.14</title>
+<title>Календарь v14</title>
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
+*{margin: 0;padding: 0;box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 #app{display:flex;flex-direction:column;width:100%;height:100%}
 
@@ -15,21 +15,55 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 .nav-arrow-btn:first-of-type{left:10px}
 .nav-arrow-btn:last-of-type{right:10px}
 
-.weekdays-header{flex-shrink:0;display:grid;grid-template-columns:repeat(7,1fr);text-align:center;padding:8px 0;background:#f5f5f5;font-size:12px;font-weight:bold}
-.calendar-body{flex:1;display:flex;flex-direction:column;overflow-y:auto}
-.week-row{flex:1;display:grid;grid-template-columns:repeat(7,1fr);min-height:60px;border-bottom:1px solid #eee}
-.day-cell{border-right:1px solid #eee;padding:4px;display:flex;flex-direction:column;cursor:pointer}
+.weekdays-header{flex-shrink:0;display:grid;grid-template-columns: repeat(7, 1fr);text-align:center;padding: 8px 0;background:#f5f5f5;font-size:12px;font-weight:bold}
+.calendar-body{flex:1;display:flex;flex-direction:column;overflow:hidden;min-height:0}
+.week-row{flex:1;display:grid;grid-template-columns: repeat(7, 1fr);min-height:40px;border-bottom:1px solid #eee}
+.day-cell{border-right:1px solid #eee;padding: 4px;display:flex;flex-direction:column;cursor:pointer;position:relative;min-height:40px}
 .day-cell:last-child{border-right:none}
+.day-cell:hover{background:rgba(102,126,234,0.1)}
 .day-number{font-size:14px;font-weight:bold;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .day-cell.today .day-number{background:#667eea;color:white}
 .day-cell.other-month{background:#fafafa}
 .day-cell.other-month .day-number{color:#ccc}
+.day-add-hint{display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;color:#667eea}
+.day-cell:hover .day-add-hint{display:block}
+
+.view-bar{flex-shrink:0;display:flex;justify-content:center;gap:8px;padding:8px;background:#fff;border-top:1px solid #ddd}
+.view-btn{padding:6px 16px;border:none;border-radius:8px;background:#f0f0f0;cursor:pointer}
+.view-btn.active{background:#667eea;color:white}
 
 .bottom-nav{flex-shrink:0;display:flex;justify-content:space-around;padding:8px;background:#fff;border-top:1px solid #ddd}
-.nav-tab{background:none;border:none;font-size:12px;cursor:pointer;padding:4px 16px}
+.nav-tab{background:none;border:none;font-size:12px;cursor:pointer;padding: 4px 16px}
 .nav-tab.active{color:#667eea;font-weight:bold}
-.btn-sync{background:none;border:none;color:#667eea;font-size:20px;cursor:pointer;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+.modal-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000;justify-content:center;align-items:flex-end}
+.modal-overlay.show{display:flex}
+.modal-sheet{background:white;width:100%;max-height:80vh;border-radius:20px 20px 0 0;padding:20px;overflow-y:auto}
+.form-group{margin-bottom:12px}
+.form-label{font-size:12px;font-weight:bold;margin-bottom:4px;display:block}
+.form-input{width:100%;padding:10px;border:1px solid #ddd;border-radius:8px;font-size:14px}
+.btn-submit{width:100%;padding:12px;background:#667eea;color:white;border:none;border-radius:8px;font-size:16px;font-weight:bold;cursor:pointer;margin-top:8px}
+.btn-add{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);color:white;border:none;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:600;cursor:pointer}
+
+.category-options{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.cat-option{padding:8px;border-radius:8px;text-align:center;font-size:11px;font-weight:600;cursor:pointer;border:2px solid transparent}
+.cat-option.selected{border-color:#667eea;box-shadow:0 2px 6px rgba(102,126,234,0.2)}
+.cat-excursions{background:#e8f5e9;color:#1b5e20}
+.cat-food{background:#fff8e1;color:#e65100}
+.cat-exhibitions{background:#e3f2fd;color:#0d47a1}
+.cat-concerts{background:#fce4ec;color:#880e4f}
+.cat-movies{background:#f3e5f5;color:#4a148c}
+.cat-other{background:#eceff1;color:#263238}
+.cat-custom{background:#f5f5f5;color:#424242}
+
+.author-options{display:flex;gap:8px}
+.author-option{flex:1;padding:8px;border-radius:8px;text-align:center;font-size:12px;font-weight:600;cursor:pointer;border:2px solid #e0e0e0;background:white;color:#666}
+.author-option.selected{border-color:#667eea;background:#667eea;color:white}
+
+.add-category-btn{background:none;border:1px dashed #667eea;color:#667eea;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;width:100%;margin-top:8px}
+.custom-category-input{display:none;margin-top:8px}
 </style>
+<base target="_blank">
 <base target="_blank">
 </head>
 <body>
@@ -39,17 +73,79 @@ html,body{width:100%;height:100%;overflow:hidden;font-family:sans-serif}
 <div class="month-title" id="monthTitle">Июнь 2026</div>
 <button onclick="nextMonth()" class="nav-arrow-btn">▶</button>
 </div>
+
+<div id="view-calendar">
 <div class="weekdays-header"><div>Пн</div><div>Вт</div><div>Ср</div><div>Чт</div><div>Пт</div><div>Сб</div><div>Вс</div></div>
 <div class="calendar-body" id="calendarBody"></div>
+<div class="view-bar">
+<button class="view-btn" onclick="setView('week')">Неделя</button>
+<button class="view-btn active" onclick="setView('month')">Месяц</button>
+<button class="view-btn" onclick="setView('year')">Год</button>
+</div>
+</div>
+
+<div id="view-ideas" style="display:none;flex:1;overflow:auto;padding:16px">
+<div style="display:flex;justify-content:flex-end;margin-bottom:12px">
+<button class="btn-add" onclick="openModal()">+ Добавить</button>
+</div>
+<div id="ideasList"></div>
+</div>
+
 <div class="bottom-nav">
 <button class="nav-tab active" onclick="switchView('calendar')" id="tab-calendar">📅 Календарь</button>
-<button class="btn-sync" onclick="alert('Синхронизация')">🔄</button>
 <button class="nav-tab" onclick="switchView('ideas')" id="tab-ideas">💡 Идеи</button>
 </div>
 </div>
 
+<div class="modal-overlay" id="modal" onclick="if(event.target===this)closeModal()">
+<div class="modal-sheet">
+<h3 style="margin-bottom:16px">Новая запись</h3>
+<div class="form-group"><label class="form-label">Название</label><input type="text" class="form-input" id="inputTitle" placeholder="Название"></div>
+<div class="form-group"><label class="form-label">Категория</label><div class="category-options" id="categoryOptions"></div></div>
+<div class="form-group"><label class="form-label">Дата</label><input type="date" class="form-input" id="inputDate"></div>
+<div class="form-group"><label class="form-label">Время</label><input type="time" class="form-input" id="inputTime"></div>
+<button class="btn-submit" onclick="saveEvent()">Сохранить</button>
+</div>
+</div>
+
 <script>
+const categories={
+excursions:{name:'🌲 Экскурсии',class:'cat-excursions',color:'#1b5e20',bg:'#e8f5e9'},
+food:{name:'🍕 Покушоц!',class:'cat-food',color:'#e65100',bg:'#fff8e1'},
+exhibitions:{name:'🎨 Выставки',class:'cat-exhibitions',color:'#0d47a1',bg:'#e3f2fd'},
+concerts:{name:'🎵 Концерты',class:'cat-concerts',color:'#880e4f',bg:'#fce4ec'},
+movies:{name:'🎬 Кино',class:'cat-movies',color:'#4a148c',bg:'#f3e5f5'},
+other:{name:'✨ Другое',class:'cat-other',color:'#263238',bg:'#eceff1'}
+};
+
 let currentDate=new Date();
+let selectedCategory='excursions';
+let selectedDate=null;
+let events=[];
+
+function renderCategories(){
+const c=document.getElementById('categoryOptions');
+if(!c)return;
+c.innerHTML='';
+Object.entries(categories).forEach(([key,cat])=>{
+const d=document.createElement('div');
+d.className='cat-option '+cat.class;
+d.dataset.cat=key;
+d.onclick=function(){selectCategory(this)};
+d.textContent=cat.name;
+d.style.background=cat.bg;
+d.style.color=cat.color;
+d.style.borderColor=cat.color;
+if(key===selectedCategory)d.classList.add('selected');
+c.appendChild(d);
+});
+}
+
+function selectCategory(el){
+document.querySelectorAll('.cat-option').forEach(c=>c.classList.remove('selected'));
+el.classList.add('selected');
+selectedCategory=el.dataset.cat;
+}
 
 function renderCalendar(){
 const year=currentDate.getFullYear();
@@ -81,7 +177,8 @@ cell.innerHTML='<div class="day-number">'+num+'</div>';
 }else{
 const dateStr=year+'-'+String(month+1).padStart(2,'0')+'-'+String(day).padStart(2,'0');
 if(dateStr===todayStr)cell.classList.add('today');
-cell.innerHTML='<div class="day-number">'+day+'</div>';
+cell.innerHTML='<div class="day-number">'+day+'</div><div class="day-add-hint">+</div>';
+cell.onclick=function(){selectedDate=dateStr;openModal()};
 }
 row.appendChild(cell);
 day++;
@@ -100,11 +197,41 @@ currentDate.setMonth(currentDate.getMonth()+1);
 renderCalendar();
 }
 
-function switchView(view){
-if(view==='ideas')alert('Вкладка Идеи');
+function setView(view){
+document.querySelectorAll('.view-btn').forEach(b=>b.classList.remove('active'));
+event.target.classList.add('active');
 }
 
-document.addEventListener('DOMContentLoaded',renderCalendar);
+function switchView(view){
+document.getElementById('view-calendar').style.display=view==='calendar'?'flex':'none';
+document.getElementById('view-ideas').style.display=view==='ideas'?'flex':'none';
+document.getElementById('tab-calendar').classList.toggle('active',view==='calendar');
+document.getElementById('tab-ideas').classList.toggle('active',view==='ideas');
+if(view==='calendar')renderCalendar();
+}
+
+function openModal(){
+document.getElementById('modal').classList.add('show');
+document.getElementById('inputDate').value=selectedDate||'';
+renderCategories();
+}
+
+function closeModal(){
+document.getElementById('modal').classList.remove('show');
+selectedDate=null;
+}
+
+function saveEvent(){
+const title=document.getElementById('inputTitle').value.trim();
+const date=document.getElementById('inputDate').value;
+const time=document.getElementById('inputTime').value;
+if(!title){alert('Введите название');return}
+events.push({id:Date.now(),title,date,time,category:selectedCategory});
+closeModal();
+renderCalendar();
+}
+
+renderCalendar();
 </script>
 </body>
 </html>
