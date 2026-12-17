@@ -990,6 +990,18 @@
     .agenda-title { padding-right: 0; }
     .agenda-map { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; }
     .agenda-event.past .agenda-edit { opacity: .55; text-decoration: line-through; }
+    /* Цвет категории на главной странице */
+    .agenda-event {
+      background-color: var(--event-bg, #eceff1);
+      background-image: linear-gradient(90deg, var(--event-bg, #eceff1) 62%, #ffffff40), var(--category-art, none) !important;
+      border: 1px solid var(--event-bg, #eceff1);
+      border-left: 4px solid var(--event-color, #607d8b);
+    }
+    .agenda-event .agenda-time { color: var(--event-ink, var(--wine)); }
+    .agenda-event.past { border-left-color: var(--event-bg, #eceff1); }
+    .agenda-event.past .agenda-map { opacity: .7; }
+    .event-dots .event-dot { background: var(--event-color, #b65b7b); }
+    .selected .event-dot { outline: 1px solid #fff9; }
     .idea-card-header .idea-date { white-space: normal; text-align: right; }
   </style>
   <!-- === КОНЕЦ CSS === -->
@@ -1638,8 +1650,15 @@
             (eventCount ? ', событий: ' + eventCount : ''));
           if (key === today) cell.setAttribute('aria-current', 'date');
           cell.innerHTML = '<span class="day-number">' + date.getDate() + '</span>' +
-            '<span class="event-dots" aria-hidden="true">' +
-            '<span class="event-dot"></span>'.repeat(Math.min(3, eventCount)) + '</span>';
+            '<span class="event-dots" aria-hidden="true"></span>';
+          const dots = cell.querySelector('.event-dots');
+          for (const entry of (eventsByDate.get(key) || []).slice(0, 3)) {
+            const dot = document.createElement('span');
+            dot.className = 'event-dot';
+            const category = categories[entry.category] || categories.other;
+            dot.style.setProperty('--event-color', category.color);
+            dots.appendChild(dot);
+          }
           cell.onclick = () => {
             currentDate = date;
             renderCalendar();
@@ -1667,6 +1686,9 @@
         const card = document.createElement('div');
         const category = categories[entry.category] || categories.other;
         card.className = 'agenda-event ' + category.class + (isEventPast(entry) ? ' past' : '');
+        card.style.setProperty('--event-color', category.color);
+        card.style.setProperty('--event-bg', category.bg || category.color + '22');
+        card.style.setProperty('--event-ink', categoryInk(category.color));
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'agenda-edit';
