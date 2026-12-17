@@ -985,6 +985,12 @@
     }
     .share-dialog .btn-submit:disabled { opacity: .48; cursor: default; }
     .share-status { margin-top: 6px; color: var(--wine-deep); }
+    .agenda-event { grid-template-columns: minmax(0,1fr) auto; gap: 4px; cursor: default; }
+    .agenda-edit { display: grid; grid-template-columns: minmax(63px,auto) minmax(0,1fr); gap: 12px; align-items: center; border: 0; background: transparent; color: inherit; text-align: left; font: inherit; cursor: pointer; min-width: 0; }
+    .agenda-title { padding-right: 0; }
+    .agenda-map { display: grid; place-items: center; width: 44px; height: 44px; text-decoration: none; }
+    .agenda-event.past .agenda-edit { opacity: .55; text-decoration: line-through; }
+    .idea-card-header .idea-date { white-space: normal; text-align: right; }
   </style>
   <!-- === КОНЕЦ CSS === -->
 <base target="_blank">
@@ -1090,8 +1096,12 @@
         </div>
       </div>
       <div class="form-group">
-        <label class="form-label">Дата</label>
+        <label class="form-label" for="inputDate">Дата начала</label>
         <input type="date" class="form-input" id="inputDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="inputDateEnd">Дата окончания (необязательно)</label>
+        <input type="date" class="form-input" id="inputDateEnd">
       </div>
       <div class="form-group">
         <label class="form-label">Время начала</label>
@@ -1404,6 +1414,7 @@
           id: id || Date.now() + Math.random(),
           title: e['Название'] || '',
           date: dateStr,
+          dateEnd: String(e['Дата окончания'] || '').slice(0, 10),
           time: timeStr,
           timeEnd: timeEndStr,
           category: cat,
@@ -1510,6 +1521,7 @@
       params.push('id=' + encodeURIComponent(String(ev.id)));
       params.push('title=' + encodeURIComponent(ev.title));
       params.push('date=' + encodeURIComponent(ev.date || ''));
+       params.push('dateEnd=' + encodeURIComponent(ev.dateEnd || ''));
       params.push('time=' + encodeURIComponent(ev.time || ''));
       params.push('timeEnd=' + encodeURIComponent(ev.timeEnd || ''));
       params.push('category=' + encodeURIComponent(categoryName));
@@ -1594,8 +1606,14 @@
       const activeDate = calendarDateKey(currentDate);
       const eventsByDate = new Map();
       for (const entry of events) {
-        if (!eventsByDate.has(entry.date)) eventsByDate.set(entry.date, []);
-        eventsByDate.get(entry.date).push(entry);
+        if (!entry.date) continue;
+        const start = new Date(year, month, firstDay.getDate() - offset);
+        for (let i = 0; i < rows * 7; i++) {
+          const key = calendarDateKey(new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+          if (!eventOnDate(entry, key)) continue;
+          if (!eventsByDate.has(key)) eventsByDate.set(key, []);
+          eventsByDate.get(key).push(entry);
+        }
       }
 
       const calendarBody = document.getElementById('calendarBody');
@@ -1646,16 +1664,30 @@
       }
       dayEvents.sort((a, b) => (a.time || '').localeCompare(b.time || ''));
       for (const entry of dayEvents) {
+        const card = document.createElement('div');
+        const category = categories[entry.category] || categories.other;
+        card.className = 'agenda-event ' + category.class + (isEventPast(entry) ? ' past' : '');
         const button = document.createElement('button');
         button.type = 'button';
-        const category = categories[entry.category] || categories.other;
-        button.className = 'agenda-event ' + category.class;
-        const time = entry.time ? [entry.time, entry.timeEnd].filter(Boolean).join('–') : 'Без времени';
+        button.className = 'agenda-edit';
+        const key = calendarDateKey(currentDate);
+        const multi = entry.dateEnd && entry.dateEnd > entry.date;
+        const time = multi ? (key === entry.date ? (entry.time || 'Весь день') : key === entry.dateEnd ? (entry.timeEnd ? 'До ' + entry.timeEnd : 'Весь день') : 'Весь день') : (entry.time ? [entry.time, entry.timeEnd].filter(Boolean).join('–') : entry.timeEnd ? 'До ' + entry.timeEnd : 'Без времени');
         button.innerHTML = '<span class="agenda-time">' + escapeHtml(time) + '</span>' +
           '<span class="agenda-title">' + escapeHtml(entry.title) +
           (entry.place ? '<span class="agenda-place">' + escapeHtml(entry.place) + '</span>' : '') + '</span>';
         button.onclick = () => openEditModalById(entry.id);
-        container.appendChild(button);
+        card.appendChild(button);
+        if (entry.place && String(entry.place).trim()) {
+          const map = document.createElement('a');
+          map.className = 'agenda-map';
+          map.href = 'https://yandex.ru/maps/?text=' + encodeURIComponent(entry.place);
+          map.target = '_blank'; map.rel = 'noopener noreferrer';
+          map.setAttribute('aria-label', 'Открыть место в Яндекс Картах');
+          map.textContent = '📍';
+          card.appendChild(map);
+        }
+        container.appendChild(card);
       }
     }
 
@@ -1785,7 +1817,7 @@
           var dateStr = year + '-' + String(m+1).padStart(2,'0') + '-' + String(d).padStart(2,'0');
           var hasEvents = false;
           for (var e = 0; e < events.length; e++) {
-            if (events[e].date === dateStr) { hasEvents = true; break; }
+            if (eventOnDate(events[e], dateStr)) { hasEvents = true; break; }
           }
           var isToday = dateStr === todayStr;
           var isPast = new Date(dateStr + 'T00:00:00') < new Date().setHours(0,0,0,0);
@@ -1868,12 +1900,12 @@
           <div class="idea-card ${cat.class} ${pastClass}" onclick="openEditModalById('${idea.id}')" data-id="${idea.id}" ${catStyle}>
             <div class="idea-card-header">
               <div class="idea-title">${escapeHtml(idea.title)}</div>
-              ${idea.date ? `<span class="idea-date"><svg class="idea-date-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg>${formatDate(idea.date)}</span>` : '<span class="idea-date">📌 Без даты</span>'}
+              ${idea.date ? `<span class="idea-date"><svg class="idea-date-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M8 3.5v3M16 3.5v3M4 10h16"/><circle cx="12" cy="15" r="1" fill="currentColor" stroke="none"/></svg>${eventDateLabel(idea)}</span>` : '<span class="idea-date">📌 Без даты</span>'}
             </div>
             <div class="idea-meta">
               <span class="idea-category ${cat.class}" ${catStyle}>${getCategoryName(idea.category)}</span>
             </div>
-            ${idea.place ? `<div class="idea-place"><a href="https://yandex.ru/maps/?text=${encodeURIComponent(idea.place)}" target="_blank">📍 ${escapeHtml(idea.place)}</a></div>` : ''}
+            ${idea.place ? `<div class="idea-place"><a href="https://yandex.ru/maps/?text=${encodeURIComponent(idea.place)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📍 ${escapeHtml(idea.place)}</a></div>` : ''}
             ${timeRange ? `<div class="idea-time">🕐 ${timeRange}</div>` : ''}
             ${deleteBtn}
           </div>
@@ -1900,6 +1932,7 @@
       document.getElementById('modalTitle').textContent = 'Новая запись';
       document.getElementById('inputTitle').value = '';
       document.getElementById('inputDate').value = selectedDate || '';
+       document.getElementById('inputDateEnd').value = '';
       document.getElementById('inputTime').value = '';
       document.getElementById('inputTimeEnd').value = '';
       document.getElementById('inputPlace').value = '';
@@ -1921,6 +1954,7 @@
       document.getElementById('modalTitle').textContent = 'Редактировать';
       document.getElementById('inputTitle').value = ev.title;
       document.getElementById('inputDate').value = ev.date || '';
+       document.getElementById('inputDateEnd').value = ev.dateEnd || '';
       document.getElementById('inputTime').value = ev.time || '';
       document.getElementById('inputTimeEnd').value = ev.timeEnd || '';
       document.getElementById('inputPlace').value = ev.place || '';
@@ -1979,6 +2013,8 @@
     function saveEvent() {
       const title = document.getElementById('inputTitle').value.trim();
       const date = document.getElementById('inputDate').value;
+       const dateEnd = document.getElementById('inputDateEnd').value;
+       if (dateEnd && (!date || dateEnd < date)) { alert('Дата окончания не может быть раньше даты начала'); return; }
       const time = document.getElementById('inputTime').value;
       const timeEnd = document.getElementById('inputTimeEnd').value;
       const place = document.getElementById('inputPlace').value.trim();
@@ -2003,6 +2039,7 @@
         if (ev) {
           ev.title = title;
           ev.date = date;
+           ev.dateEnd = dateEnd;
           ev.time = time;
           ev.timeEnd = timeEnd;
           ev.place = place;
@@ -2013,7 +2050,7 @@
       } else {
         const newEvent = {
           id: Date.now(),
-          title, date, time, timeEnd, place,
+          title, date, dateEnd, time, timeEnd, place,
           author: 'Я',
           category: selectedCategory,
           desc
@@ -2034,6 +2071,7 @@
       const ev = events.find(e => String(e.id) === String(editingId));
       if (ev) {
         ev.date = '';
+         ev.dateEnd = '';
         ev.time = '';
         ev.timeEnd = '';
         saveToServer(ev);
@@ -2069,7 +2107,7 @@
 
     function openDayPopup(dateStr, day, monthName) {
       selectedDate = dateStr;
-      const dayEvents = events.filter(e => e.date === dateStr).sort((a,b) => (a.time||'').localeCompare(b.time||''));
+      const dayEvents = events.filter(e => eventOnDate(e, dateStr)).sort((a,b) => (a.time||'').localeCompare(b.time||''));
 
       var monthNamesNom = ['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
       var monthNamesGen = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
@@ -2091,7 +2129,7 @@
             <div class="day-popup-event ${cat.class}" ${popupStyle} onclick="event.stopPropagation(); openEditModalById('${ev.id}')">
               <div class="day-popup-event-title" ${titleStyle}>${ev.title}</div>
               ${timeRange ? `<div class="day-popup-event-time">🕐 ${timeRange}</div>` : ''}
-              ${ev.place ? `<div class="day-popup-event-place"><a href="https://yandex.ru/maps/?text=${encodeURIComponent(ev.place)}" target="_blank">📍 ${escapeHtml(ev.place)}</a></div>` : ''}
+              ${ev.place ? `<div class="day-popup-event-place"><a href="https://yandex.ru/maps/?text=${encodeURIComponent(ev.place)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">📍 ${escapeHtml(ev.place)}</a></div>` : ''}
               ${ev.author ? `<div class="day-popup-event-author">👤 ${escapeHtml(ev.author)}</div>` : ''}
               ${ev.desc ? `<div class="day-popup-event-place">📝 ${ev.desc}</div>` : ''}
             </div>
@@ -2111,12 +2149,17 @@
       openModal();
     }
 
-    function isEventPast(ev) {
+    function eventOnDate(ev, key) {
+      return !!ev.date && ev.date <= key && key <= (ev.dateEnd || ev.date);
+    }
+    function isEventPast(ev, now = new Date()) {
       if (!ev.date) return false;
-      var today = new Date();
-      today.setHours(0, 0, 0, 0);
-      var eventDate = new Date(ev.date + 'T00:00:00');
-      return eventDate < today;
+      const end = ev.dateEnd || ev.date;
+      if (ev.timeEnd) return now >= new Date(end + 'T' + ev.timeEnd + ':00');
+      return calendarDateKey(now) > end;
+    }
+    function eventDateLabel(ev) {
+      return formatDate(ev.date) + (ev.dateEnd && ev.dateEnd !== ev.date ? ' – ' + formatDate(ev.dateEnd) : '');
     }
 
     function sortEventsByDate(eventsList) {
@@ -2145,7 +2188,7 @@
       const fields = [
         ['Название', entry.title, '✨ '],
         ['Категория', category.name, '🏷️ '],
-        ['Дата', entry.date && formatDate(entry.date), '📅 '],
+        ['Дата', entry.date && eventDateLabel(entry), '📅 '],
         ['Время', entry.time && [entry.time, entry.timeEnd].filter(Boolean).join('–'), '🕐 '],
         ['Место', entry.place, '📍 '],
         ['Заметки', entry.desc, '📝 Заметки: ', false]
@@ -2217,6 +2260,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', () => {
+       setInterval(() => { if (!document.hidden && !document.getElementById('modal').classList.contains('show')) { if (calendarView !== 'year') renderAgenda(events.filter(e => eventOnDate(e, calendarDateKey(currentDate)))); if (document.getElementById('view-ideas').classList.contains('active')) renderIdeas(); } }, 30000);
       // Load custom categories from localStorage
       loadCategoriesFromStorage();
       // Long-press on filter chips in Ideas tab to open category editor
@@ -2476,8 +2520,10 @@
       renderCategoryEditor();
     }
 
-    document.getElementById('catEditorModal').addEventListener('click', (e) => {
-      if (e.target === e.currentTarget) closeCategoryEditor();
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('catEditorModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeCategoryEditor();
+      });
     });
   </script>
   <!-- === КОНЕЦ JS === -->
