@@ -1014,7 +1014,16 @@
     #inputDate, #inputDateEnd { box-sizing: border-box; min-height: 44px; height: 44px; width: 100%; }
     #btnCancelOrRemove { background: var(--wine) !important; color: white !important; border-color: var(--wine) !important; }
     #btnCancelOrRemove:active { background: var(--wine-deep) !important; }
-  </style>
+  
+.event-action-bar { display:flex; gap:8px; margin-top:16px; align-items:stretch; }
+.event-action-bar > #btnSave, .event-action-bar > #shareAction { flex:1; min-width:0; }
+.event-action-bar > #editActions { flex:2; min-width:0; gap:8px; }
+.event-action-bar #editActions > button { flex:1; min-width:0; }
+.event-action-bar .event-action { display:flex; align-items:center; justify-content:center; width:100%; min-height:48px; margin:0; padding:10px; }
+.event-action-bar .event-action svg { width:25px; height:25px; flex:none; }
+.event-action-bar .btn-share, .event-action-bar #btnCancelOrRemove { background:#f0e2e7 !important; color:var(--wine) !important; border:1px solid #e6d3db !important; }
+.event-action-bar .btn-danger { background:#f7e7e9; }
+</style>
   <!-- === КОНЕЦ CSS === -->
 <base target="_blank">
 <base target="_blank">
@@ -1144,13 +1153,13 @@
         <label class="form-label">Описание / Заметки</label>
         <textarea class="form-textarea" id="inputDesc" placeholder="Дополнительные детали..."></textarea>
       </div>
-      <button class="btn-submit" onclick="saveEvent()" id="btnSave">Сохранить</button>
-      <div class="btn-row" id="shareAction" style="display:none;">
-        <button class="btn-submit btn-share" onclick="shareCurrentEvent()">🔗 Поделиться</button>
-      </div>
-      <div class="btn-row" id="editActions" style="display:none;">
-        <button class="btn-submit btn-secondary" onclick="cancelEdit()" id="btnCancelOrRemove">Отмена</button>
-        <button class="btn-submit btn-danger" onclick="deleteEvent()">Удалить</button>
+      <div class="event-action-bar">
+        <button type="button" class="btn-submit event-action" onclick="saveEvent()" id="btnSave" aria-label="Сохранить" title="Сохранить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h12l4 4v12a2 2 0 0 1-2 2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/></svg></button>
+        <div id="shareAction" style="display:none;"><button type="button" class="btn-submit event-action btn-share" onclick="shareCurrentEvent()" aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg></button></div>
+        <div id="editActions" style="display:none;">
+          <button type="button" class="btn-submit event-action btn-secondary" onclick="cancelEdit()" id="btnCancelOrRemove" aria-label="Отмена" title="Отмена"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 17s-5-3-5-6a2.7 2.7 0 0 1 5-1 2.7 2.7 0 0 1 5 1c0 3-5 6-5 6Z"/></svg></button>
+          <button type="button" class="btn-submit event-action btn-danger" onclick="deleteEvent()" aria-label="Удалить" title="Удалить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        </div>
       </div>
     </div>
   </div>
@@ -1980,7 +1989,8 @@
 
       document.getElementById('modal').classList.add('show');
       document.getElementById('editActions').style.display = 'none';
-            document.getElementById('btnSave').textContent = 'Сохранить';
+      document.getElementById('shareAction').style.display = 'none';
+            document.getElementById('btnSave').setAttribute('aria-label', 'Сохранить'); document.getElementById('btnSave').title = 'Сохранить';
     }
 
     function openEditModal(ev) {
@@ -2002,14 +2012,14 @@
       document.getElementById('modal').classList.add('show');
       document.getElementById('editActions').style.display = 'flex';
       document.getElementById('shareAction').style.display = 'flex';
-      document.getElementById('btnSave').textContent = 'Сохранить изменения';
+      document.getElementById('btnSave').setAttribute('aria-label', 'Сохранить изменения'); document.getElementById('btnSave').title = 'Сохранить изменения';
 
       const btnCancelOrRemove = document.getElementById('btnCancelOrRemove');
       if (!ev.date || ev.date === '') {
-        btnCancelOrRemove.textContent = 'Отмена';
+        btnCancelOrRemove.setAttribute('aria-label', 'Отмена'); btnCancelOrRemove.title = 'Отмена'; btnCancelOrRemove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
         btnCancelOrRemove.onclick = cancelEdit;
       } else {
-        btnCancelOrRemove.textContent = 'Убрать в идеи';
+        btnCancelOrRemove.setAttribute('aria-label', 'Убрать в идеи'); btnCancelOrRemove.title = 'Убрать в идеи'; btnCancelOrRemove.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M12 17s-5-3-5-6a2.7 2.7 0 0 1 5-1 2.7 2.7 0 0 1 5 1c0 3-5 6-5 6Z"/></svg>';
         btnCancelOrRemove.onclick = removeToIdeas;
       }
     }
