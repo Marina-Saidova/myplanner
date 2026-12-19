@@ -1003,6 +1003,17 @@
     .event-dots .event-dot { background: var(--event-color, #b65b7b); }
     .selected .event-dot { outline: 1px solid #fff9; }
     .idea-card-header .idea-date { white-space: normal; text-align: right; }
+
+    /* Mobile layout refinements */
+    .agenda-edit { grid-template-columns: clamp(92px, 29vw, 122px) minmax(0, 1fr); padding: 0; gap: 10px; }
+    .agenda-time { white-space: nowrap; font-size: clamp(12px, 3.65vw, 16px); }
+    .agenda-map { color: var(--event-ink, var(--wine)); }
+    .agenda-map svg { width: 23px; height: 23px; }
+    #view-ideas .ideas-heading { display: none; }
+    .bottom-nav .nav-tab .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    #inputDate, #inputDateEnd { box-sizing: border-box; min-height: 44px; height: 44px; width: 100%; }
+    #btnCancelOrRemove { background: var(--wine) !important; color: white !important; border-color: var(--wine) !important; }
+    #btnCancelOrRemove:active { background: var(--wine-deep) !important; }
   </style>
   <!-- === КОНЕЦ CSS === -->
 <base target="_blank">
@@ -1249,7 +1260,8 @@
 
     // === КАСТОМНЫЕ КАТЕГОРИИ ===
     function showCustomCategory() {
-      document.getElementById('customCategoryInput').style.display = 'block';
+      const panel = document.getElementById('customCategoryInput');
+      panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
     }
 
     function addCustomCategory() {
@@ -1706,7 +1718,7 @@
           map.href = 'https://yandex.ru/maps/?text=' + encodeURIComponent(entry.place);
           map.target = '_blank'; map.rel = 'noopener noreferrer';
           map.setAttribute('aria-label', 'Открыть место в Яндекс Картах');
-          map.textContent = '📍';
+          map.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>';
           card.appendChild(map);
         }
         container.appendChild(card);
@@ -1973,6 +1985,8 @@
 
     function openEditModal(ev) {
       editingId = ev.id;
+      document.getElementById('customCategoryInput').style.display = 'none';
+      document.getElementById('inputCustomCategory').value = '';
       document.getElementById('modalTitle').textContent = 'Редактировать';
       document.getElementById('inputTitle').value = ev.title;
       document.getElementById('inputDate').value = ev.date || '';
